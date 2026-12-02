@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Habitic - Habit Tracker</title>
+    <!-- App Icons (Tự động tạo PNG độ phân giải cao từ SVG mầm cây pastel khi tải trang) -->
+    <link id="app-favicon" rel="icon" type="image/png" href="">
+    <link id="app-apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Habitic">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg-main: #EEF0F5;
+            --bg-card: #EEF0F5;
+            --shadow-light: #FFFFFF;
+            --shadow-dark: #D1D6E2;
+            --shadow-inset-dark: #CDD3E0;
+            --shadow-inset-light: #FFFFFF;
+            --text-primary: #343A46;
+            --text-secondary: #8A94A6;
+            --text-muted: #B0B8C8;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #DFE3EC;
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Khung ứng dụng chuẩn Mobile trên Desktop và Full trên Mobile */
+        .app-shell {
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            max-height: 932px;
+            background-color: var(--bg-main);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        @media (min-width: 480px) {
+            .app-shell {
+                height: 92vh;
+                border-radius: 44px;
+                box-shadow: 
+                    24px 24px 60px rgba(163, 172, 192, 0.55),
+                    -16px -16px 40px rgba(255, 255, 255, 0.8),
+                    inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+            }
+        }
+
+        /* Neumorphism Utilities */
+        .neu-card {
+            background: var(--bg-card);
+            border-radius: 26px;
+            box-shadow: 
+                8px 8px 18px var(--shadow-dark),
+                -8px -8px 18px var(--shadow-light),
+                inset 1px 1px 2px rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+
+        .neu-card:active {
+            transform: scale(0.985);
+        }
+
+        .neu-btn {
+            background: var(--bg-card);
+            box-shadow: 
+                5px 5px 12px var(--shadow-dark),
+                -5px -5px 12px var(--shadow-light);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            transition: all 0.15s ease;
+        }
+
+        .neu-btn:active, .neu-btn.active-press {
+            box-shadow: 
+                inset 3px 3px 7px var(--shadow-inset-dark),
+                inset -3px -3px 7px var(--shadow-inset-light);
+            transform: scale(0.95);
+        }
+
+        .neu-icon-box {
+            background: var(--bg-card);
+            border-radius: 16px;
+            box-shadow: 
+                5px 5px 10px var(--shadow-dark),
+                -5px -5px 10px var(--shadow-light);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+
+        .neu-inset-well {
+            background: #E4E8F0;
+            border-radius: 18px;
+            box-shadow: 
+                inset 3px 3px 7px #CFD5E2,
+                inset -3px -3px 7px #F9FAFD;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .neu-pill {
+            background: var(--bg-card);
+            border-radius: 999px;
+            box-shadow: 
+                4px 4px 10px var(--shadow-dark),
+                -4px -4px 10px var(--shadow-light);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+
+        .neu-input {
+            background: #E6E9F0;
+            border-radius: 16px;
+            box-shadow: 
+                inset 4px 4px 8px #CFD4E0,
+                inset -4px -4px 8px #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            outline: none;
+            color: var(--text-primary);
+            user-select: text;
+        }
+
+        .neu-input:focus {
+            box-shadow: 
+                inset 4px 4px 8px #C6CCD9,
+                inset -4px -4px 8px #FFFFFF,
+                0 0 0 2px rgba(43, 144, 217, 0.3);
+        }
+
+        /* Contribution Grid Cells */
+        .grid-cell {
+            width: 11px;
+            height: 11px;
+            border-radius: 3px;
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+        }
+
+        .grid-cell-past {
+            background-color: #E8ECF3;
+            box-shadow: 
+                inset 1px 1px 2px #CBD1DE,
+                inset -1px -1px 2px #FFFFFF;
+            border: 0.5px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .grid-cell-future {
+            background-color: rgba(255, 255, 255, 0.48);
+            border: 0.5px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .grid-cell-completed {
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+            border: none;
+        }
+
+        .grid-cell-interactive:hover {
+            transform: scale(1.28);
+            z-index: 10;
+        }
+
+        /* Custom Scrollbar Hide */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Animations */
+        @keyframes popIn {
+            0% { opacity: 0; transform: translateY(16px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .animate-modal {
+            animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes pulseCheck {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.16); }
+            100% { transform: scale(1); }
+        }
+
+        .animate-check {
+            animation: pulseCheck 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Bottom Nav Active Pill */
+        .nav-pill-active {
+            background: linear-gradient(145deg, #EBDCE0, #E3D1D6);
+            box-shadow: 
+                inset 2px 2px 5px rgba(196, 174, 180, 0.55),
+                inset -2px -2px 5px rgba(255, 255, 255, 0.8);
+            color: #DF6B68;
+        }
+
+        /* Today Ring in Calendar */
+        .calendar-today-ring {
+            position: relative;
+        }
+        .calendar-today-ring::after {
+            content: '';
+            position: absolute;
+            inset: 1px;
+            border-radius: 50%;
+            border: 2px solid #343A46;
+            border-top-color: transparent;
+            transform: rotate(35deg);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell" id="app">
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+        <div class="neu-pill px-4 py-2.5 flex items-center gap-2 text-xs font-semibold text-[#343A46] shadow-lg">
+            <span id="toast-dot" class="w-2 h-2 rounded-full bg-[#2ECC71]"></span>
+            <span id="toast-msg">Đã lưu thay đổi</span>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <div id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar px-5 pt-7 pb-28">
+        
+        <!-- TAB 1: HOME -->
+        <div id="view-home" class="space-y-5">
+            <!-- Header với Logo Mầm Cây Pastel -->
+            <header class="flex items-center justify-between px-1 pt-1 pb-1">
+                <div class="flex items-center gap-3.5">
+                    <!-- Pastel Sprout Neumorphic Logo Badge -->
+                    <div class="w-12 h-12 rounded-[16px] flex items-center justify-center shrink-0 border border-white/80" style="background: #EEF2F7; box-shadow: 5px 5px 11px #D1D6E2, -5px -5px 11px #FFFFFF;">
+                        <svg id="habtic-header-sprout-svg" viewBox="0 0 64 64" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Soft Pastel Soil Mound -->
+                            <path d="M16 49C16 43.4772 23.1634 39 32 39C40.8366 39 48 43.4772 48 49C48 50.6569 46.6569 52 45 52H19C17.3431 52 16 50.6569 16 49Z" fill="#E8C3A8"/>
+                            <path d="M21 52C22.8 48.2 27.1 46 32 46C36.9 46 41.2 48.2 43 52H21Z" fill="#DFB294"/>
+                            <!-- Gentle Curved Stem -->
+                            <path d="M32 43V27C32 23.8 33.4 21.4 35.8 19.6" stroke="#68B88E" stroke-width="3.4" stroke-linecap="round"/>
+                            <!-- Left Pastel Mint Leaf -->
+                            <path d="M32 29.5C23.5 29.5 17 24.5 17 17.2C24.5 17.2 30.8 21.6 32 29.5Z" fill="#86D3A8"/>
+                            <path d="M31.2 28.8C27.2 25.5 23.5 23.2 20.5 21.5" stroke="#68B88E" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+                            <!-- Right Pastel Sage Leaf -->
+                            <path d="M32.4 24.5C34.2 16.5 40.5 12.2 48.5 13.5C47.5 21.2 41.2 25.5 32.4 24.5Z" fill="#A8E6CF"/>
+                            <path d="M33.2 23.8C37.5 20.8 41.5 18.8 44.8 17.5" stroke="#68B88E" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-[30px] font-black tracking-tight text-[#343A46] leading-none">Habitic</h1>
+                        <p id="header-date-label" class="text-xs font-semibold text-[#8A94A6] mt-1.5"></p>
+                    </div>
+                </div>
+                <button onclick="openCreateModal()" aria-label="Thêm thói quen mới" class="neu-btn w-11 h-11 rounded-full flex items-center justify-center text-[#343A46]">
+                    <i data-lucide="plus" class="w-5 h-5 stroke-[2.5]"></i>
+                </button>
+            </header>
+
+            <!-- Habits List -->
+            <div id="habits-container" class="space-y-5">
+                <!-- Rendered dynamically via JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden neu-card p-8 text-center mt-8">
+                <div class="neu-icon-box w-14 h-14 mx-auto flex items-center justify-center text-[#2B90D9] mb-4">
+                    <i data-lucide="sparkles" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-base font-bold text-[#343A46]">Chưa có thói quen nào</h3>
+                <p class="text-xs text-[#8A94A6] mt-1.5 leading-relaxed">Bấm nút <span class="font-bold text-[#343A46]">+</span> ở góc trên bên phải để bắt đầu hành trình xây dựng thói quen mỗi ngày.</p>
+                <button onclick="openCreateModal()" class="neu-btn mt-5 px-5 py-2.5 rounded-full text-xs font-bold text-[#2B90D9]">
+                    + Tạo thói quen đầu tiên
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 2: GOAL (Tổng quan & Mục tiêu) -->
+        <div id="view-goal" class="hidden space-y-5">
+            <header class="px-1 pt-1 pb-1">
+                <h1 class="text-[30px] font-black tracking-tight text-[#343A46] leading-none">Goal</h1>
+                <p class="text-xs font-semibold text-[#8A94A6] mt-1.5">Tiến độ tổng quan & chuỗi kỷ lục</p>
+            </header>
+
+            <!-- Today Progress Card -->
+            <div class="neu-card p-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#8A94A6]">Hôm nay</span>
+                        <h2 id="goal-today-title" class="text-2xl font-extrabold text-[#343A46] mt-1">0 / 3 hoàn thành</h2>
+                        <p id="goal-today-sub" class="text-xs text-[#8A94A6] mt-1">Hãy duy trì nhịp độ tuyệt vời của bạn!</p>
+                    </div>
+                    <div class="relative w-16 h-16 flex items-center justify-center">
+                        <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                            <circle cx="32" cy="32" r="26" fill="none" stroke="#DCE1EC" stroke-width="6"></circle>
+                            <circle id="goal-ring-circle" cx="32" cy="32" r="26" fill="none" stroke="#2ECC71" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" style="transition: stroke-dashoffset 0.5s ease;"></circle>
+                        </svg>
+                        <span id="goal-ring-text" class="absolute text-xs font-extrabold text-[#343A46]">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overall Metrics -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="neu-card p-3.5 text-center">
+                    <div id="goal-total-checkins" class="text-xl font-black text-[#343A46]">0</div>
+                    <div class="text-[11px] font-semibold text-[#8A94A6] mt-0.5">Tổng ngày</div>
+                </div>
+                <div class="neu-card p-3.5 text-center">
+                    <div id="goal-best-streak" class="text-xl font-black text-[#2B90D9]">0d</div>
+                    <div class="text-[11px] font-semibold text-[#8A94A6] mt-0.5">Kỷ lục chuỗi</div>
+                </div>
+                <div class="neu-card p-3.5 text-center">
+                    <div id="goal-avg-30d" class="text-xl font-black text-[#2ECC71]">0%</div>
+                    <div class="text-[11px] font-semibold text-[#8A94A6] mt-0.5">Tỷ lệ 30d</div>
+                </div>
+            </div>
+
+            <!-- Individual Habit Breakdown -->
+            <div class="neu-card p-5 space-y-4">
+                <h3 class="text-sm font-extrabold text-[#343A46]">Hiệu suất 30 ngày qua</h3>
+                <div id="goal-breakdown-list" class="space-y-4">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: SETTINGS -->
+        <div id="view-settings" class="hidden space-y-5">
+            <header class="px-1 pt-1 pb-1">
+                <h1 class="text-[30px] font-black tracking-tight text-[#343A46] leading-none">Settings</h1>
+                <p class="text-xs font-semibold text-[#8A94A6] mt-1.5">Sao lưu Gmail & quản lý dữ liệu cục bộ</p>
+            </header>
+
+            <!-- KHU VỰC SAO LƯU NHANH QUA GMAIL -->
+            <div class="neu-card p-5 space-y-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="neu-icon-box w-12 h-12 shrink-0 flex items-center justify-center text-[#EA4335]">
+                        <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor">
+                            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-extrabold text-[#343A46]">Sao lưu nhanh qua Gmail</h3>
+                        <p class="text-xs text-[#8A94A6] mt-0.5">Gửi báo cáo tiến độ kèm mã sao lưu về hộp thư của bạn.</p>
+                    </div>
+                </div>
+
+                <!-- Nhập & lưu địa chỉ Gmail mặc định -->
+                <div>
+                    <label for="backup-email-input" class="block text-[11px] font-bold uppercase tracking-wider text-[#8A94A6] mb-1.5 px-1">
+                        Địa chỉ Gmail nhận sao lưu
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <input id="backup-email-input" type="email" placeholder="tenban@gmail.com" onchange="saveBackupEmail(this.value)" oninput="saveBackupEmail(this.value)" class="neu-input flex-1 px-3.5 py-2.5 text-xs font-bold placeholder-[#B0B8C8]">
+                        <button onclick="saveBackupEmail(document.getElementById('backup-email-input').value, true)" class="neu-btn px-3.5 py-2.5 rounded-2xl text-xs font-extrabold text-[#2B90D9] shrink-0">
+                            Lưu
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tùy chọn phương thức mở Gmail Web hay App Mail -->
+                <div class="neu-inset-well p-1 flex items-center gap-1">
+                    <button type="button" id="mode-gmail-web" onclick="setMailClientMode('web')" class="flex-1 py-2 px-2.5 rounded-xl text-[11px] font-extrabold transition-all bg-[#EEF0F5] text-[#343A46] shadow-xs">
+                        Gmail Web / App
+                    </button>
+                    <button type="button" id="mode-gmail-mailto" onclick="setMailClientMode('mailto')" class="flex-1 py-2 px-2.5 rounded-xl text-[11px] font-bold text-[#8A94A6] transition-all">
+                        Apple Mail (iOS)
+                    </button>
+                </div>
+
+                <!-- Nút hành động chính: Sao lưu nhanh qua Gmail -->
+                <button onclick="backupToGmail()" class="neu-btn w-full py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2.5 text-xs font-extrabold text-white shadow-md transition-transform active:scale-95" style="background: linear-gradient(135deg, #EA4335, #D93025); box-shadow: 0 6px 16px rgba(234, 67, 53, 0.35);">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>Sao lưu nhanh qua Gmail</span>
+                </button>
+
+                <button onclick="copyGmailBackupText()" class="neu-btn w-full py-2.5 px-4 rounded-2xl flex items-center justify-center gap-2 text-xs font-bold text-[#343A46]">
+                    <i data-lucide="copy" class="w-3.5 h-3.5 text-[#8A94A6]"></i>
+                    <span>Copy nội dung email & mã sao lưu</span>
+                </button>
+            </div>
+
+            <!-- KHU VỰC KHÔI PHỤC TỪ GMAIL / MÃ SAO LƯU -->
+            <div class="neu-card p-5 space-y-3.5">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#343A46]">Khôi phục từ Gmail / Mã JSON</h3>
+                    <span class="text-[10px] font-bold text-[#2ECC71]">Tự động trích xuất mã</span>
+                </div>
+                <p class="text-xs text-[#8A94A6] px-1 leading-relaxed">
+                    Dán toàn bộ nội dung email sao lưu hoặc đoạn mã JSON bên dưới để khôi phục dữ liệu:
+                </p>
+                <textarea id="inline-restore-input" rows="4" placeholder="Dán nội dung email sao lưu hoặc chuỗi JSON vào đây..." class="neu-input w-full p-3.5 text-xs font-mono leading-relaxed"></textarea>
+                <button onclick="restoreFromInlineTextarea()" class="neu-btn w-full py-3 rounded-2xl flex items-center justify-center gap-2 text-xs font-extrabold text-white" style="background-color: #2ECC71; box-shadow: 0 5px 14px rgba(46, 204, 113, 0.35);">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    <span>Khôi phục dữ liệu ngay</span>
+                </button>
+            </div>
+
+            <!-- KHU VỰC SAO LƯU TỆP CỤC BỘ & RESET -->
+            <div class="neu-card p-5 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#8A94A6] px-1">Tệp cục bộ & Hệ thống</h3>
+                
+                <button onclick="downloadJsonFile()" class="neu-btn w-full p-3.5 rounded-2xl flex items-center justify-between text-left">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="file-down" class="w-4 h-4 text-[#2B90D9]"></i>
+                        <span class="text-xs font-bold text-[#343A46]">Tải xuống tệp sao lưu (.json)</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-[#8A94A6]"></i>
+                </button>
+
+                <label class="neu-btn w-full p-3.5 rounded-2xl flex items-center justify-between text-left cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="file-up" class="w-4 h-4 text-[#2ECC71]"></i>
+                        <span class="text-xs font-bold text-[#343A46]">Nhập từ tệp (.json)</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-[#8A94A6]"></i>
+                    <input type="file" accept=".json,application/json" onchange="handleJsonFileUpload(event)" class="hidden">
+                </label>
+
+                <button onclick="askResetSample()" class="neu-btn w-full p-3.5 rounded-2xl flex items-center justify-between text-left">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4 text-[#F39C12]"></i>
+                        <span class="text-xs font-bold text-[#343A46]">Khôi phục dữ liệu mẫu ban đầu</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-[#8A94A6]"></i>
+                </button>
+
+                <button onclick="askClearAll()" class="neu-btn w-full p-3.5 rounded-2xl flex items-center justify-between text-left">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="trash-2" class="w-4 h-4 text-[#E53935]"></i>
+                        <span class="text-xs font-bold text-[#E53935]">Xóa toàn bộ dữ liệu</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-[#8A94A6]"></i>
+                </button>
+            </div>
+
+            <div class="text-center pt-2">
+                <p class="text-[11px] font-semibold text-[#8A94A6]">Habitic Soft UI • Tự động lưu trên thiết bị</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BOTTOM NAVIGATION BAR (Floating Neumorphic) -->
+    <nav class="absolute bottom-5 left-5 right-5 z-20">
+        <div class="neu-card !rounded-[28px] p-1.5 flex items-center justify-between bg-[#EEF0F5]/95 backdrop-blur-md">
+            <button onclick="switchTab('home')" id="nav-home" class="nav-pill-active flex-1 py-2.5 px-3 rounded-[22px] flex items-center justify-center gap-2 text-xs font-bold transition-all">
+                <i data-lucide="home" class="w-4 h-4 fill-current"></i>
+                <span>Home</span>
+            </button>
+            <button onclick="switchTab('goal')" id="nav-goal" class="flex-1 py-2.5 px-3 rounded-[22px] flex items-center justify-center gap-2 text-xs font-bold text-[#8A94A6] transition-all">
+                <i data-lucide="flag" class="w-4 h-4"></i>
+                <span>Goal</span>
+            </button>
+            <button onclick="switchTab('settings')" id="nav-settings" class="flex-1 py-2.5 px-3 rounded-[22px] flex items-center justify-center gap-2 text-xs font-bold text-[#8A94A6] transition-all">
+                <i data-lucide="settings" class="w-4 h-4"></i>
+                <span>Settings</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: HABIT DETAIL VIEW (Giống Ảnh 1)                              -->
+    <!-- ===================================================================== -->
+    <div id="detail-modal" class="hidden absolute inset-0 z-30 bg-[#EEF0F5] flex flex-col overflow-y-auto no-scrollbar p-5 pb-8">
+        <div class="neu-card p-5 flex-1 flex flex-col justify-between animate-modal">
+            <div>
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between mb-5">
+                    <div class="flex items-center gap-3.5">
+                        <div id="detail-icon-box" class="neu-icon-box w-12 h-12 flex items-center justify-center">
+                            <!-- Icon injected -->
+                        </div>
+                        <div>
+                            <h2 id="detail-title" class="text-[22px] font-extrabold text-[#343A46] tracking-tight leading-tight">Đọc sách</h2>
+                            <span class="text-[11px] font-semibold text-[#8A94A6]">Bấm ô vuông hoặc ngày để đánh dấu</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openEditCurrentHabit()" aria-label="Chỉnh sửa" class="neu-btn w-9 h-9 rounded-full flex items-center justify-center text-[#8A94A6] hover:text-[#343A46]">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="closeDetailModal()" aria-label="Đóng" class="neu-btn w-9 h-9 rounded-full flex items-center justify-center text-[#8A94A6] hover:text-[#343A46]">
+                            <i data-lucide="x" class="w-4 h-4 stroke-[2.5]"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Detailed Contribution Grid with Month & Day Labels -->
+                <div class="neu-inset-well p-3.5 mb-5">
+                    <div class="flex">
+                        <!-- Left Weekday Labels (Tue, Thu, Sat) -->
+                        <div class="flex flex-col justify-between pt-[18px] pb-[2px] pr-2 text-[10px] font-bold text-[#8A94A6] select-none shrink-0">
+                            <span class="h-[11px] leading-[11px] opacity-0">Mon</span>
+                            <span class="h-[11px] leading-[11px]">Tue</span>
+                            <span class="h-[11px] leading-[11px] opacity-0">Wed</span>
+                            <span class="h-[11px] leading-[11px]">Thu</span>
+                            <span class="h-[11px] leading-[11px] opacity-0">Fri</span>
+                            <span class="h-[11px] leading-[11px]">Sat</span>
+                            <span class="h-[11px] leading-[11px] opacity-0">Sun</span>
+                        </div>
+                        <!-- Scrollable Grid + Month Headers -->
+                        <div id="detail-grid-scroll" class="overflow-x-auto no-scrollbar flex-1">
+                            <div id="detail-month-labels" class="relative h-4 text-[10px] font-extrabold text-[#8A94A6] tracking-wider mb-0.5"></div>
+                            <div id="detail-grid-matrix" class="flex gap-[3.5px]"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Pill Stat Cards: Streak, Best, 30d -->
+                <div class="grid grid-cols-3 gap-2.5 mb-5">
+                    <div class="neu-pill py-2.5 px-3 flex items-baseline justify-center gap-1.5">
+                        <span id="detail-stat-streak" class="text-[15px] font-extrabold text-[#343A46]">0d</span>
+                        <span class="text-[11px] font-semibold text-[#8A94A6]">Streak</span>
+                    </div>
+                    <div class="neu-pill py-2.5 px-3 flex items-baseline justify-center gap-1.5">
+                        <span id="detail-stat-best" class="text-[15px] font-extrabold text-[#343A46]">0d</span>
+                        <span class="text-[11px] font-semibold text-[#8A94A6]">Best</span>
+                    </div>
+                    <div class="neu-pill py-2.5 px-3 flex items-baseline justify-center gap-1.5">
+                        <span id="detail-stat-rate" class="text-[15px] font-extrabold text-[#343A46]">0%</span>
+                        <span class="text-[11px] font-semibold text-[#8A94A6]">30d</span>
+                    </div>
+                </div>
+
+                <!-- Divider -->
+                <div class="h-[1px] bg-gradient-to-r from-transparent via-[#D1D6E2] to-transparent mb-5"></div>
+
+                <!-- Calendar View Container -->
+                <div class="neu-card !rounded-[22px] p-4 shadow-sm">
+                    <!-- Weekday Headers: M T W T F S S -->
+                    <div class="grid grid-cols-7 text-center text-[11px] font-bold text-[#8A94A6] mb-3">
+                        <span>M</span>
+                        <span>T</span>
+                        <span>W</span>
+                        <span>T</span>
+                        <span>F</span>
+                        <span>S</span>
+                        <span>S</span>
+                    </div>
+
+                    <!-- Calendar Days Grid -->
+                    <div id="detail-calendar-days" class="grid grid-cols-7 gap-y-2 text-center">
+                        <!-- Days injected dynamically -->
+                    </div>
+
+                    <!-- Calendar Footer: Month Pill + Prev/Next Buttons -->
+                    <div class="flex items-center justify-between mt-5 pt-1">
+                        <div class="neu-pill px-3.5 py-2 flex items-center gap-2">
+                            <span class="inline-flex flex-col items-center justify-center w-4 h-4 rounded-[4px] bg-white shadow-xs overflow-hidden border border-gray-200">
+                                <span class="w-full h-1 bg-[#E53935] block"></span>
+                                <span id="cal-mini-day" class="text-[8px] font-black text-[#343A46] leading-none mt-[1px]">2</span>
+                            </span>
+                            <span id="detail-calendar-month-label" class="text-xs font-extrabold text-[#343A46]">December 2026</span>
+                        </div>
+
+                        <div class="flex items-center gap-2.5">
+                            <button onclick="changeCalendarMonth(-1)" aria-label="Tháng trước" class="neu-btn w-9 h-9 rounded-full flex items-center justify-center text-[#343A46]">
+                                <i data-lucide="chevron-left" class="w-4 h-4 stroke-[2.5]"></i>
+                            </button>
+                            <button onclick="changeCalendarMonth(1)" aria-label="Tháng sau" class="neu-btn w-9 h-9 rounded-full flex items-center justify-center text-[#343A46]">
+                                <i data-lucide="chevron-right" class="w-4 h-4 stroke-[2.5]"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delete Habit Action -->
+            <div class="mt-5 pt-2 flex justify-center">
+                <button onclick="askDeleteCurrentHabit()" class="text-xs font-bold text-[#8A94A6] hover:text-[#E53935] transition-colors flex items-center gap-1.5 py-1.5 px-3">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span>Xóa thói quen này</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: CREATE / EDIT HABIT MODAL                                    -->
+    <!-- ===================================================================== -->
+    <div id="form-modal" class="hidden absolute inset-0 z-40 bg-[#343A46]/25 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+        <div class="neu-card w-full p-6 animate-modal bg-[#EEF0F5]">
+            <div class="flex items-center justify-between mb-5">
+                <h3 id="form-modal-title" class="text-lg font-extrabold text-[#343A46]">Thói quen mới</h3>
+                <button onclick="closeFormModal()" class="neu-btn w-9 h-9 rounded-full flex items-center justify-center text-[#8A94A6]">
+                    <i data-lucide="x" class="w-4 h-4 stroke-[2.5]"></i>
+                </button>
+            </div>
+
+            <div class="space-y-5">
+                <!-- Habit Name Input -->
+                <div>
+                    <label class="block text-xs font-bold text-[#8A94A6] mb-2">Tên thói quen</label>
+                    <input id="habit-name-input" type="text" maxlength="32" placeholder="Ví dụ: Đọc sách 20 trang..." class="neu-input w-full px-4 py-3 text-sm font-bold placeholder-[#B0B8C8]">
+                </div>
+
+                <!-- Icon Picker -->
+                <div>
+                    <label class="block text-xs font-bold text-[#8A94A6] mb-2">Biểu tượng</label>
+                    <div id="icon-picker-grid" class="grid grid-cols-4 gap-3">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Color Picker -->
+                <div>
+                    <label class="block text-xs font-bold text-[#8A94A6] mb-2">Màu sắc chủ đạo</label>
+                    <div id="color-picker-grid" class="flex items-center justify-between gap-2 px-1">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-2">
+                    <button onclick="saveHabitForm()" id="form-submit-btn" class="neu-btn w-full py-3.5 rounded-2xl text-sm font-extrabold text-white shadow-md transition-transform active:scale-95" style="background-color: #2B90D9;">
+                        Lưu thói quen
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: CUSTOM CONFIRMATION / IMPORT DIALOG (No native alert/confirm)-->
+    <!-- ===================================================================== -->
+    <div id="confirm-modal" class="hidden absolute inset-0 z-50 bg-[#343A46]/30 backdrop-blur-xs flex items-center justify-center p-5">
+        <div class="neu-card w-full max-w-[340px] p-6 animate-modal text-center">
+            <div id="confirm-icon-wrap" class="neu-icon-box w-12 h-12 mx-auto flex items-center justify-center text-[#E53935] mb-3.5">
+                <i data-lucide="alert-circle" class="w-6 h-6"></i>
+            </div>
+            <h4 id="confirm-title" class="text-base font-extrabold text-[#343A46]">Xác nhận</h4>
+            <p id="confirm-desc" class="text-xs text-[#8A94A6] mt-1.5 leading-relaxed">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
+            
+            <div id="import-box-wrap" class="hidden mt-3">
+                <textarea id="import-json-input" rows="4" placeholder="Dán chuỗi JSON đã sao lưu vào đây..." class="neu-input w-full p-3 text-xs font-mono"></textarea>
+            </div>
+
+            <div class="flex items-center gap-3 mt-5">
+                <button onclick="closeConfirmModal()" class="neu-btn flex-1 py-2.5 rounded-xl text-xs font-bold text-[#8A94A6]">
+                    Hủy
+                </button>
+                <button id="confirm-yes-btn" class="neu-btn flex-1 py-2.5 rounded-xl text-xs font-extrabold text-white bg-[#E53935]">
+                    Đồng ý
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /**
+     * =========================================================================
+     * HABITIC - SOFT UI (NEUMORPHISM) HABIT TRACKER
+     * Kiến trúc dữ liệu, tính toán Streak, Contribution Grid & Calendar đồng bộ
+     * =========================================================================
+     */
+
+    const STORAGE_KEY = 'habitic_soft_ui_data_v1';
+    const EMAIL_STORAGE_KEY = 'habitic_backup_email_v1';
+    const MAIL_MODE_KEY = 'habitic_mail_client_mode_v1';
+
+    // Danh sách biểu tượng hỗ trợ
+    const ICONS = [
+        { id: 'book', label: 'Sách', svg: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M11.25 4.533A9.707 9.707 0 006 3a9.735 9.735 0 00-3.25.555.75.75 0 00-.5.707v14.25a.75.75 0 001 .707A8.237 8.237 0 016 18.75c1.995 0 3.823.707 5.25 1.886V4.533zM12.75 20.636A8.214 8.214 0 0118 18.75c.966 0 1.89.166 2.75.47a.75.75 0 001-.708V4.262a.75.75 0 00-.5-.707A9.735 9.735 0 0018 3a9.707 9.707 0 00-5.25 1.533v16.103z"/></svg>` },
+        { id: 'language', label: 'Ngôn ngữ', svg: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>` },
+        { id: 'flame', label: 'Tập luyện', svg: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path fill-rule="evenodd" d="M12.963 2.286a.75.75 0 00-1.071-.136 9.742 9.742 0 00-3.539 6.177A7.547 7.547 0 016.648 6.61a.75.75 0 00-1.152-.082A9 9 0 1015.68 4.534a7.46 7.46 0 01-2.717-2.248zM15.75 14.25a3.75 3.75 0 11-7.313-1.172c.628.465 1.35.81 2.133 1a5.99 5.99 0 011.925-3.545 3.75 3.75 0 013.255 3.717z" clip-rule="evenodd"/></svg>` },
+        { id: 'water', label: 'Nước', svg: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 2.25c-5.385 7.213-7.5 10.67-7.5 13.5a7.5 7.5 0 0015 0c0-2.83-2.115-6.287-7.5-13.5z"/></svg>` },
+        { id: 'meditation', label: 'Thiền', svg: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 9v5"/><path d="M8 14l4-2 4 2"/><path d="M6 19c2-2 4-2 6-2s4 0 6 2"/></svg>` },
+        { id: 'code', label: 'Code', svg: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>` },
+        { id: 'moon', label: 'Ngủ sớm', svg: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/></svg>` },
+        { id: 'music', label: 'Âm nhạc', svg: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path fill-rule="evenodd" d="M19.952 1.651a.75.75 0 01.298.599V16.303a3 3 0 01-2.176 2.884l-1.32.377a2.553 2.553 0 11-1.403-4.909l2.311-.66a1.5 1.5 0 001.088-1.442V6.994l-9 2.572v9.737a3 3 0 01-2.176 2.884l-1.32.377a2.553 2.553 0 11-1.402-4.909l2.31-.66a1.5 1.5 0 001.088-1.442V5.25a.75.75 0 01.544-.721l10.5-3a.75.75 0 01.658.122z" clip-rule="evenodd"/></svg>` }
+    ];
+
+    // Bảng màu Pastel / Vibrant chuẩn Neumorphism
+    const COLORS = [
+        { id: 'blue', hex: '#2B90D9', name: 'Xanh dương' },
+        { id: 'red', hex: '#E53935', name: 'Đỏ' },
+        { id: 'green', hex: '#2ECC71', name: 'Xanh lá' },
+        { id: 'purple', hex: '#8E44AD', name: 'Tím' },
+        { id: 'orange', hex: '#F39C12', name: 'Cam' },
+        { id: 'pink', hex: '#E84393', name: 'Hồng' }
+    ];
+
+    const MONTH_NAMES_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    const MONTH_NAMES_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    // Trạng thái ứng dụng
+    let habits = [];
+    let currentTab = 'home';
+    let selectedHabitId = null;
+    let editingHabitId = null;
+    let calendarViewDate = new Date(); // Tháng đang xem trong lịch chi tiết
+    let formSelectedIcon = 'book';
+    let formSelectedColor = '#2B90D9';
+    let confirmCallback = null;
+    let backupEmail = '';
+    let mailClientMode = 'web'; // 'web' (Gmail) hoặc 'mailto' (Apple Mail / Default)
+
+    // =========================================================================
+    // HELPER: XỬ LÝ NGÀY THÁNG CHUẨN ĐỊA PHƯƠNG (YYYY-MM-DD)
+    // =========================================================================
+    function getTodayDate() {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function formatDateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+    }
+
+    function addDays(date, days) {
+        const res = new Date(date);
+        res.setDate(res.getDate() + days);
+        return res;
+    }
+
+    // Lấy Thứ 2 đầu tuần của một ngày bất kỳ (Mon = 0 ... Sun = 6)
+    function getMondayOfWeek(date) {
+        const d = new Date(date);
+        const day = d.getDay(); // 0 (Sun) -> 6 (Sat)
+        const diff = (day === 0 ? -6 : 1 - day);
+        d.setDate(d.getDate() + diff);
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+
+    // =========================================================================
+    // KHỞI TẠO DỮ LIỆU MẪU GIỐNG HỆT 2 ẢNH THAM KHẢO
+    // =========================================================================
+    function createDefaultSampleData() {
+        const today = getTodayDate();
+        const currentMonday = getMondayOfWeek(today);
+
+        // Tạo các điểm màu mẫu giống trong ảnh 2:
+        // "Học Tiếng Anh": 2 ô đỏ liền nhau ở cột tuần trước đó (Thứ 4 & Thứ 5)
+        const englishDates = [
+            formatDateKey(addDays(currentMonday, -12)), // Thứ 4 của 2 tuần trước
+            formatDateKey(addDays(currentMonday, -11))  // Thứ 5 của 2 tuần trước
+        ];
+
+        // "Đi tập": 3 ô xanh lá rải rác trên lưới (giống ảnh 2)
+        const workoutDates = [
+            formatDateKey(addDays(currentMonday, -18 * 7 + 1)), // Đầu lưới bên trái
+            formatDateKey(addDays(currentMonday, -16 * 7 + 4)), // Hàng thứ 5 bên trái
+            formatDateKey(addDays(currentMonday, -2 * 7 + 4))   // Gần bên phải
+        ];
+
+        return [
+            {
+                id: 'habit-read',
+                name: 'Đọc sách',
+                icon: 'book',
+                color: '#2B90D9',
+                completedDates: [],
+                createdAt: Date.now()
+            },
+            {
+                id: 'habit-english',
+                name: 'Học Tiếng Anh',
+                icon: 'language',
+                color: '#E53935',
+                completedDates: englishDates,
+                createdAt: Date.now() + 1
+            },
+            {
+                id: 'habit-workout',
+                name: 'Đi tập',
+                icon: 'flame',
+                color: '#2ECC71',
+                completedDates: workoutDates,
+                createdAt: Date.now() + 2
+            }
+        ];
+    }
+
+    function loadData() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                    habits = parsed;
+                    return;
+                }
+            }
+        } catch (e) {
+            console.error('Lỗi đọc localStorage:', e);
+        }
+        habits = createDefaultSampleData();
+        saveData();
+    }
+
+    function saveData() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(habits));
+        } catch (e) {
+            console.error('Lỗi lưu localStorage:', e);
+        }
+    }
+
+    // =========================================================================
+    // TÍNH TOÁN CHỈ SỐ THỐNG KÊ (STREAK, BEST, 30D RATE)
+    // =========================================================================
+    function calculateHabitStats(habit) {
+        const set = new Set(habit.completedDates || []);
+        const today = getTodayDate();
+        const todayKey = formatDateKey(today);
+
+        // 1. Current Streak: tính từ hôm nay (hoặc hôm qua nếu hôm nay chưa check-in)
+        let currentStreak = 0;
+        let checkDate = set.has(todayKey) ? today : addDays(today, -1);
+        while (set.has(formatDateKey(checkDate))) {
+            currentStreak++;
+            checkDate = addDays(checkDate, -1);
+        }
+
+        // 2. Best Streak: chuỗi ngày liên tiếp dài nhất trong lịch sử
+        let bestStreak = 0;
+        if (habit.completedDates && habit.completedDates.length > 0) {
+            const sortedDates = [...new Set(habit.completedDates)].sort();
+            let tempStreak = 1;
+            bestStreak = 1;
+            for (let i = 1; i < sortedDates.length; i++) {
+                const prev = parseDateKey(sortedDates[i - 1]);
+                const curr = parseDateKey(sortedDates[i]);
+                const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+                if (diffDays === 1) {
+                    tempStreak++;
+                    if (tempStreak > bestStreak) bestStreak = tempStreak;
+                } else {
+                    tempStreak = 1;
+                }
+            }
+        }
+
+        // 3. Tỷ lệ hoàn thành 30 ngày qua
+        let count30d = 0;
+        for (let i = 0; i < 30; i++) {
+            const dKey = formatDateKey(addDays(today, -i));
+            if (set.has(dKey)) count30d++;
+        }
+        const rate30d = Math.round((count30d / 30) * 100);
+
+        return {
+            currentStreak,
+            bestStreak,
+            rate30d,
+            totalCompleted: set.size,
+            isCompletedToday: set.has(todayKey)
+        };
+    }
+
+    // =========================================================================
+    // TẠO LƯỚI CONTRIBUTION GRID (7 HÀNG x 22 CỘT TUẦN)
+    // =========================================================================
+    function buildGridWeeks(numPastWeeks = 19, numFutureWeeks = 3) {
+        const today = getTodayDate();
+        const currentMonday = getMondayOfWeek(today);
+        const startMonday = addDays(currentMonday, -numPastWeeks * 7);
+        const totalWeeks = numPastWeeks + 1 + numFutureWeeks;
+
+        const weeks = [];
+        for (let w = 0; w < totalWeeks; w++) {
+            const weekDays = [];
+            for (let d = 0; d < 7; d++) {
+                const cellDate = addDays(startMonday, w * 7 + d);
+                weekDays.push({
+                    date: cellDate,
+                    key: formatDateKey(cellDate),
+                    isFuture: cellDate > today,
+                    isToday: formatDateKey(cellDate) === formatDateKey(today)
+                });
+            }
+            weeks.push(weekDays);
+        }
+        return weeks;
+    }
+
+    function getIconSvg(iconId, colorHex) {
+        const found = ICONS.find(i => i.id === iconId) || ICONS[0];
+        return `<span style="color: ${colorHex}; display: inline-flex;">${found.svg}</span>`;
+    }
+
+    // =========================================================================
+    // RENDER MÀN HÌNH CHÍNH (HOME)
+    // =========================================================================
+    function renderHome() {
+        const container = document.getElementById('habits-container');
+        const emptyState = document.getElementById('empty-state');
+
+        // Cập nhật nhãn ngày hiện tại dưới tiêu đề
+        const today = getTodayDate();
+        const dayNames = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+        document.getElementById('header-date-label').textContent = `${dayNames[today.getDay()]}, ${today.getDate()} Tháng ${today.getMonth() + 1}, ${today.getFullYear()}`;
+
+        if (habits.length === 0) {
+            container.innerHTML = '';
+            emptyState.classList.remove('hidden');
+            return;
+        }
+        emptyState.classList.add('hidden');
+
+        const weeks = buildGridWeeks(18, 3); // 22 cột giống hệt bố cục trong ảnh
+
+        container.innerHTML = habits.map(habit => {
+            const stats = calculateHabitStats(habit);
+            const completedSet = new Set(habit.completedDates || []);
+
+            // Vòng cung tiến độ check-in bên phải
+            // Khi chưa hoàn thành: vòng cung hở góc trên bên trái giống ảnh 2
+            // Khi hoàn thành: vòng tròn đầy rực rỡ kèm dấu tick
+            const checkButtonHtml = stats.isCompletedToday
+                ? `<button onclick="event.stopPropagation(); toggleTodayHabit('${habit.id}')" aria-label="Bỏ đánh dấu hôm nay" class="w-11 h-11 rounded-full flex items-center justify-center transition-all animate-check shadow-md" style="background-color: ${habit.color}; box-shadow: 0 4px 12px ${habit.color}55;">
+                        <svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                   </button>`
+                : `<button onclick="event.stopPropagation(); toggleTodayHabit('${habit.id}')" aria-label="Đánh dấu hoàn thành hôm nay" class="neu-btn w-11 h-11 rounded-full flex items-center justify-center relative group">
+                        <svg class="w-11 h-11 -rotate-45" viewBox="0 0 44 44">
+                            <circle cx="22" cy="22" r="18" fill="none" stroke="${habit.color}" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="78 36" opacity="0.92"></circle>
+                        </svg>
+                   </button>`;
+
+            // Tạo các cột của lưới ô vuông
+            const gridColumnsHtml = weeks.map(week => {
+                const cellsHtml = week.map(day => {
+                    const isDone = completedSet.has(day.key);
+                    let cellClass = 'grid-cell ';
+                    let inlineStyle = '';
+
+                    if (isDone) {
+                        cellClass += 'grid-cell-completed';
+                        inlineStyle = `background-color: ${habit.color};`;
+                    } else if (day.isFuture) {
+                        cellClass += 'grid-cell-future';
+                    } else {
+                        cellClass += 'grid-cell-past';
+                    }
+
+                    return `<div class="${cellClass}" style="${inlineStyle}" title="${day.key}"></div>`;
+                }).join('');
+
+                return `<div class="flex flex-col gap-[3.5px] shrink-0">${cellsHtml}</div>`;
+            }).join('');
+
+            return `
+                <div onclick="openDetailModal('${habit.id}')" class="neu-card p-4 cursor-pointer">
+                    <!-- Top Row -->
+                    <div class="flex items-center justify-between mb-3.5">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="neu-icon-box w-12 h-12 shrink-0 flex items-center justify-center">
+                                ${getIconSvg(habit.icon, habit.color)}
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="text-[17px] font-extrabold text-[#343A46] truncate leading-snug">${escapeHtml(habit.name)}</h2>
+                                <div class="flex items-center gap-2 text-xs font-semibold text-[#8A94A6] mt-0.5">
+                                    <span>${stats.currentStreak} days Streak</span>
+                                    <span class="text-[#B0B8C8]">•</span>
+                                    <span class="text-[#A0A8B8]">Daily</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="shrink-0 ml-2">
+                            ${checkButtonHtml}
+                        </div>
+                    </div>
+
+                    <!-- Contribution Grid Container -->
+                    <div class="neu-inset-well p-3 overflow-x-auto no-scrollbar">
+                        <div class="flex gap-[3.5px] min-w-max">
+                            ${gridColumnsHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // =========================================================================
+    // TOGGLE HOÀN THÀNH NGÀY BẤT KỲ / NGÀY HÔM NAY
+    // =========================================================================
+    function toggleHabitDate(habitId, dateKey) {
+        const habit = habits.find(h => h.id === habitId);
+        if (!habit) return;
+
+        const targetDate = parseDateKey(dateKey);
+        const today = getTodayDate();
+        if (targetDate > today) {
+            showToast('Không thể đánh dấu ngày trong tương lai', '#F39C12');
+            return;
+        }
+
+        const idx = habit.completedDates.indexOf(dateKey);
+        if (idx > -1) {
+            habit.completedDates.splice(idx, 1);
+            showToast(`Đã bỏ đánh dấu ngày ${dateKey.split('-').reverse().join('/')}`, '#8A94A6');
+        } else {
+            habit.completedDates.push(dateKey);
+            showToast(`Tuyệt vời! Đã hoàn thành ${habit.name}`, habit.color);
+        }
+
+        saveData();
+        renderHome();
+        if (currentTab === 'goal') renderGoalView();
+        if (selectedHabitId === habitId) {
+            renderDetailModal();
+        }
+    }
+
+    function toggleTodayHabit(habitId) {
+        const todayKey = formatDateKey(getTodayDate());
+        toggleHabitDate(habitId, todayKey);
+    }
+
+    // =========================================================================
+    // MODAL CHI TIẾT THÓI QUEN (GIỐNG ẢNH 1)
+    // =========================================================================
+    function openDetailModal(habitId) {
+        selectedHabitId = habitId;
+        calendarViewDate = getTodayDate();
+        const modal = document.getElementById('detail-modal');
+        modal.classList.remove('hidden');
+        renderDetailModal();
+
+        // Tự động cuộn lưới chi tiết sang phần hiện tại bên phải
+        setTimeout(() => {
+            const scroller = document.getElementById('detail-grid-scroll');
+            if (scroller) scroller.scrollLeft = scroller.scrollWidth;
+        }, 30);
+    }
+
+    function closeDetailModal() {
+        selectedHabitId = null;
+        document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    function renderDetailModal() {
+        const habit = habits.find(h => h.id === selectedHabitId);
+        if (!habit) {
+            closeDetailModal();
+            return;
+        }
+
+        const stats = calculateHabitStats(habit);
+        const completedSet = new Set(habit.completedDates || []);
+
+        // Header
+        document.getElementById('detail-icon-box').innerHTML = getIconSvg(habit.icon, habit.color);
+        document.getElementById('detail-title').textContent = habit.name;
+
+        // 3 Pill Stats
+        document.getElementById('detail-stat-streak').textContent = `${stats.currentStreak}d`;
+        document.getElementById('detail-stat-best').textContent = `${stats.bestStreak}d`;
+        document.getElementById('detail-stat-rate').textContent = `${stats.rate30d}%`;
+
+        // Detailed Contribution Grid (19 tuần quá khứ + tuần hiện tại + 3 tuần tương lai)
+        const weeks = buildGridWeeks(19, 3);
+        const monthLabelsEl = document.getElementById('detail-month-labels');
+        const matrixEl = document.getElementById('detail-grid-matrix');
+
+        let lastMonth = -1;
+        let monthHeaderHtml = '';
+        const colWidth = 14.5; // 11px cell + 3.5px gap
+
+        weeks.forEach((week, colIdx) => {
+            // Kiểm tra tháng của ngày đầu tuần hoặc ngày đầu tháng xuất hiện trong tuần
+            const firstOfMonth = week.find(d => d.date.getDate() === 1);
+            const refDate = firstOfMonth ? firstOfMonth.date : week[0].date;
+            const m = refDate.getMonth();
+
+            if (m !== lastMonth && (colIdx === 0 || firstOfMonth || colIdx > 1)) {
+                if (m !== lastMonth) {
+                    monthHeaderHtml += `<span style="position: absolute; left: ${colIdx * colWidth}px;">${MONTH_NAMES_SHORT[m]}</span>`;
+                    lastMonth = m;
+                }
+            }
+        });
+        monthLabelsEl.innerHTML = monthHeaderHtml;
+
+        matrixEl.innerHTML = weeks.map(week => {
+            const cells = week.map(day => {
+                const isDone = completedSet.has(day.key);
+                let cls = 'grid-cell ';
+                let style = '';
+                let clickAttr = '';
+
+                if (isDone) {
+                    cls += 'grid-cell-completed grid-cell-interactive cursor-pointer';
+                    style = `background-color: ${habit.color};`;
+                    clickAttr = `onclick="toggleHabitDate('${habit.id}', '${day.key}')"`;
+                } else if (day.isFuture) {
+                    cls += 'grid-cell-future';
+                } else {
+                    cls += 'grid-cell-past grid-cell-interactive cursor-pointer';
+                    clickAttr = `onclick="toggleHabitDate('${habit.id}', '${day.key}')"`;
+                }
+
+                return `<div ${clickAttr} class="${cls}" style="${style}" title="${day.key}"></div>`;
+            }).join('');
+            return `<div class="flex flex-col gap-[3.5px] shrink-0">${cells}</div>`;
+        }).join('');
+
+        // Render Lịch Tháng (Calendar View)
+        renderDetailCalendar(habit, completedSet);
+    }
+
+    function renderDetailCalendar(habit, completedSet) {
+        const year = calendarViewDate.getFullYear();
+        const month = calendarViewDate.getMonth();
+        const today = getTodayDate();
+        const todayKey = formatDateKey(today);
+
+        document.getElementById('detail-calendar-month-label').textContent = `${MONTH_NAMES_FULL[month]} ${year}`;
+        document.getElementById('cal-mini-day').textContent = today.getDate();
+
+        const firstDayOfMonth = new Date(year, month, 1);
+        const lastDayOfMonth = new Date(year, month + 1, 0);
+        const daysInMonth = lastDayOfMonth.getDate();
+
+        // Chuyển đổi getDay() (0=CN) sang cột bắt đầu từ Thứ 2 (0=T2 ... 6=CN)
+        const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
+
+        let daysHtml = '';
+        for (let i = 0; i < startOffset; i++) {
+            daysHtml += `<div class="h-10"></div>`;
+        }
+
+        for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+            const cellDate = new Date(year, month, dayNum);
+            const cellKey = formatDateKey(cellDate);
+            const isFuture = cellDate > today;
+            const isToday = cellKey === todayKey;
+            const isDone = completedSet.has(cellKey);
+
+            let btnClasses = 'w-10 h-10 mx-auto rounded-full flex flex-col items-center justify-center relative transition-all ';
+            let textClasses = 'text-[13px] font-bold leading-none ';
+            let inlineStyle = '';
+
+            if (isFuture) {
+                textClasses += 'text-[#B0B8C8] cursor-default';
+            } else {
+                btnClasses += 'cursor-pointer active:scale-90 ';
+                if (isToday) {
+                    btnClasses += 'neu-btn calendar-today-ring ';
+                    textClasses += 'text-[#343A46] font-extrabold';
+                } else if (isDone) {
+                    btnClasses += 'neu-btn ';
+                    textClasses += 'text-[#343A46] font-extrabold';
+                } else {
+                    btnClasses += 'hover:bg-white/50 ';
+                    textClasses += 'text-[#6E7787]';
+                }
+            }
+
+            // Chấm tròn màu đặc trưng dưới số ngày nếu đã hoàn thành (giống ảnh 1)
+            const dotHtml = isDone
+                ? `<span class="w-1.5 h-1.5 rounded-full mt-1" style="background-color: ${habit.color};"></span>`
+                : `<span class="w-1.5 h-1.5 mt-1 opacity-0"></span>`;
+
+            const clickHandler = isFuture ? '' : `onclick="toggleHabitDate('${habit.id}', '${cellKey}')"`;
+
+            daysHtml += `
+                <div class="flex items-center justify-center">
+                    <button ${clickHandler} class="${btnClasses}" style="${inlineStyle}">
+                        <span class="${textClasses}">${dayNum}</span>
+                        ${dotHtml}
+                    </button>
+                </div>
+            `;
+        }
+
+        document.getElementById('detail-calendar-days').innerHTML = daysHtml;
+    }
+
+    function changeCalendarMonth(delta) {
+        calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + delta, 1);
+        renderDetailModal();
+    }
+
+    // =========================================================================
+    // MODAL THÊM / SỬA THÓI QUEN
+    // =========================================================================
+    function openCreateModal() {
+        editingHabitId = null;
+        formSelectedIcon = 'book';
+        formSelectedColor = '#2B90D9';
+        document.getElementById('form-modal-title').textContent = 'Thói quen mới';
+        document.getElementById('habit-name-input').value = '';
+        renderFormPickers();
+        document.getElementById('form-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('habit-name-input').focus(), 100);
+    }
+
+    function openEditCurrentHabit() {
+        const habit = habits.find(h => h.id === selectedHabitId);
+        if (!habit) return;
+        editingHabitId = habit.id;
+        formSelectedIcon = habit.icon;
+        formSelectedColor = habit.color;
+        document.getElementById('form-modal-title').textContent = 'Chỉnh sửa thói quen';
+        document.getElementById('habit-name-input').value = habit.name;
+        renderFormPickers();
+        document.getElementById('form-modal').classList.remove('hidden');
+    }
+
+    function closeFormModal() {
+        document.getElementById('form-modal').classList.add('hidden');
+    }
+
+    function renderFormPickers() {
+        // Icon Grid
+        const iconGrid = document.getElementById('icon-picker-grid');
+        iconGrid.innerHTML = ICONS.map(ic => {
+            const active = ic.id === formSelectedIcon;
+            return `
+                <button type="button" onclick="selectFormIcon('${ic.id}')" class="p-2.5 rounded-2xl flex flex-col items-center justify-center gap-1 transition-all ${active ? 'neu-inset-well ring-2 ring-offset-1' : 'neu-btn'}" style="${active ? `--tw-ring-color: ${formSelectedColor};` : ''}">
+                    ${getIconSvg(ic.id, active ? formSelectedColor : '#8A94A6')}
+                    <span class="text-[10px] font-bold ${active ? 'text-[#343A46]' : 'text-[#8A94A6]'}">${ic.label}</span>
+                </button>
+            `;
+        }).join('');
+
+        // Color Grid
+        const colorGrid = document.getElementById('color-picker-grid');
+        colorGrid.innerHTML = COLORS.map(c => {
+            const active = c.hex === formSelectedColor;
+            return `
+                <button type="button" onclick="selectFormColor('${c.hex}')" aria-label="${c.name}" class="w-10 h-10 rounded-full flex items-center justify-center transition-transform ${active ? 'scale-115 neu-btn' : 'opacity-80 hover:opacity-100'}">
+                    <span class="w-6 h-6 rounded-full shadow-inner" style="background-color: ${c.hex};"></span>
+                </button>
+            `;
+        }).join('');
+
+        // Update submit button color
+        const submitBtn = document.getElementById('form-submit-btn');
+        submitBtn.style.backgroundColor = formSelectedColor;
+        submitBtn.style.boxShadow = `0 6px 16px ${formSelectedColor}55`;
+    }
+
+    function selectFormIcon(iconId) {
+        formSelectedIcon = iconId;
+        renderFormPickers();
+    }
+
+    function selectFormColor(colorHex) {
+        formSelectedColor = colorHex;
+        renderFormPickers();
+    }
+
+    function saveHabitForm() {
+        const nameInput = document.getElementById('habit-name-input');
+        const name = nameInput.value.trim();
+        if (!name) {
+            showToast('Vui lòng nhập tên thói quen!', '#E53935');
+            nameInput.focus();
+            return;
+        }
+
+        if (editingHabitId) {
+            const habit = habits.find(h => h.id === editingHabitId);
+            if (habit) {
+                habit.name = name;
+                habit.icon = formSelectedIcon;
+                habit.color = formSelectedColor;
+                showToast('Đã cập nhật thói quen', habit.color);
+            }
+        } else {
+            const newHabit = {
+                id: 'habit-' + Date.now(),
+                name: name,
+                icon: formSelectedIcon,
+                color: formSelectedColor,
+                completedDates: [],
+                createdAt: Date.now()
+            };
+            habits.push(newHabit);
+            showToast(`Đã thêm "${name}"`, newHabit.color);
+        }
+
+        saveData();
+        closeFormModal();
+        renderHome();
+        if (currentTab === 'goal') renderGoalView();
+        if (selectedHabitId) renderDetailModal();
+    }
+
+    // =========================================================================
+    // TAB GOAL VIEW
+    // =========================================================================
+    function renderGoalView() {
+        const totalHabits = habits.length;
+        let completedTodayCount = 0;
+        let totalCheckins = 0;
+        let maxBestStreak = 0;
+        let sumRate30d = 0;
+
+        const breakdownHtml = habits.map(h => {
+            const st = calculateHabitStats(h);
+            if (st.isCompletedToday) completedTodayCount++;
+            totalCheckins += st.totalCompleted;
+            if (st.bestStreak > maxBestStreak) maxBestStreak = st.bestStreak;
+            sumRate30d += st.rate30d;
+
+            return `
+                <div onclick="openDetailModal('${h.id}')" class="cursor-pointer">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <div class="flex items-center gap-2.5">
+                            ${getIconSvg(h.icon, h.color)}
+                            <span class="text-xs font-extrabold text-[#343A46]">${escapeHtml(h.name)}</span>
+                        </div>
+                        <span class="text-xs font-extrabold" style="color: ${h.color};">${st.rate30d}%</span>
+                    </div>
+                    <div class="neu-inset-well h-2.5 w-full overflow-hidden p-[1px]">
+                        <div class="h-full rounded-full transition-all duration-500" style="width: ${st.rate30d}%; background-color: ${h.color};"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        const todayPct = totalHabits > 0 ? Math.round((completedTodayCount / totalHabits) * 100) : 0;
+        const avgRate = totalHabits > 0 ? Math.round(sumRate30d / totalHabits) : 0;
+
+        document.getElementById('goal-today-title').textContent = `${completedTodayCount} / ${totalHabits} hoàn thành`;
+        document.getElementById('goal-today-sub').textContent = todayPct === 100 && totalHabits > 0
+            ? 'Xuất sắc! Bạn đã hoàn thành tất cả mục tiêu hôm nay!'
+            : 'Tiếp tục hoàn thành các ô vuông của ngày hôm nay nhé.';
+
+        const circumference = 163.36;
+        const offset = circumference - (todayPct / 100) * circumference;
+        document.getElementById('goal-ring-circle').style.strokeDashoffset = offset;
+        document.getElementById('goal-ring-text').textContent = `${todayPct}%`;
+
+        document.getElementById('goal-total-checkins').textContent = totalCheckins;
+        document.getElementById('goal-best-streak').textContent = `${maxBestStreak}d`;
+        document.getElementById('goal-avg-30d').textContent = `${avgRate}%`;
+
+        document.getElementById('goal-breakdown-list').innerHTML = totalHabits > 0
+            ? breakdownHtml
+            : `<p class="text-xs text-[#8A94A6] text-center py-3">Chưa có dữ liệu thói quen.</p>`;
+    }
+
+    // =========================================================================
+    // ĐIỀU HƯỚNG TAB & SETTINGS ACTIONS
+    // =========================================================================
+    function switchTab(tabName) {
+        currentTab = tabName;
+        ['home', 'goal', 'settings'].forEach(t => {
+            const view = document.getElementById(`view-${t}`);
+            const btn = document.getElementById(`nav-${t}`);
+            if (t === tabName) {
+                view.classList.remove('hidden');
+                btn.classList.add('nav-pill-active');
+                btn.classList.remove('text-[#8A94A6]');
+            } else {
+                view.classList.add('hidden');
+                btn.classList.remove('nav-pill-active');
+                btn.classList.add('text-[#8A94A6]');
+            }
+        });
+
+        if (tabName === 'home') renderHome();
+        if (tabName === 'goal') renderGoalView();
+        if (tabName === 'settings') renderSettingsView();
+        lucide.createIcons();
+    }
+
+    // =========================================================================
+    // SAO LƯU & KHÔI PHỤC QUA GMAIL / TỆP JSON
+    // =========================================================================
+    function loadSettingsPrefs() {
+        try {
+            backupEmail = localStorage.getItem(EMAIL_STORAGE_KEY) || '';
+            mailClientMode = localStorage.getItem(MAIL_MODE_KEY) || 'web';
+        } catch (e) {
+            console.error('Lỗi đọc cài đặt email:', e);
+        }
+    }
+
+    function renderSettingsView() {
+        const emailInput = document.getElementById('backup-email-input');
+        if (emailInput) emailInput.value = backupEmail;
+        setMailClientMode(mailClientMode, false);
+    }
+
+    function saveBackupEmail(val, notify = false) {
+        backupEmail = (val || '').trim();
+        try {
+            localStorage.setItem(EMAIL_STORAGE_KEY, backupEmail);
+        } catch (e) {
+            console.error(e);
+        }
+        if (notify) {
+            if (backupEmail) {
+                showToast(`Đã lưu Gmail: ${backupEmail}`, '#2B90D9');
+            } else {
+                showToast('Đã xóa địa chỉ Gmail mặc định', '#8A94A6');
+            }
+        }
+    }
+
+    function setMailClientMode(mode, persist = true) {
+        mailClientMode = mode;
+        if (persist) {
+            try {
+                localStorage.setItem(MAIL_MODE_KEY, mode);
+            } catch (e) {}
+        }
+        const webBtn = document.getElementById('mode-gmail-web');
+        const mailtoBtn = document.getElementById('mode-gmail-mailto');
+        if (!webBtn || !mailtoBtn) return;
+
+        if (mode === 'web') {
+            webBtn.className = 'flex-1 py-2 px-2.5 rounded-xl text-[11px] font-extrabold transition-all bg-[#EEF0F5] text-[#343A46] shadow-xs';
+            mailtoBtn.className = 'flex-1 py-2 px-2.5 rounded-xl text-[11px] font-bold text-[#8A94A6] transition-all';
+        } else {
+            mailtoBtn.className = 'flex-1 py-2 px-2.5 rounded-xl text-[11px] font-extrabold transition-all bg-[#EEF0F5] text-[#343A46] shadow-xs';
+            webBtn.className = 'flex-1 py-2 px-2.5 rounded-xl text-[11px] font-bold text-[#8A94A6] transition-all';
+        }
+    }
+
+    function buildBackupEmailPayload() {
+        const today = getTodayDate();
+        const dd = String(today.getDate()).padStart(2, '0');
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const yyyy = today.getFullYear();
+        const dateFormatted = `${dd}/${mm}/${yyyy}`;
+
+        const subject = `[Habitic Backup] Sao lưu thói quen ngày ${dateFormatted}`;
+
+        // Tạo tóm tắt tiến độ dễ đọc
+        const summaryLines = habits.map((h, idx) => {
+            const st = calculateHabitStats(h);
+            return `${idx + 1}. ${h.name}: Chuỗi ${st.currentStreak} ngày (Kỷ lục: ${st.bestStreak}d | 30d: ${st.rate30d}% | Tổng: ${st.totalCompleted} ngày)`;
+        });
+
+        const compactJson = JSON.stringify(habits);
+
+        const body = [
+            `BÁO CÁO TIẾN ĐỘ THÓI QUEN - HABITIC (${dateFormatted})`,
+            `----------------------------------------`,
+            summaryLines.length > 0 ? summaryLines.join('\n') : 'Chưa có thói quen nào.',
+            ``,
+            `HƯỚNG DẪN KHÔI PHỤC:`,
+            `Mở ứng dụng Habitic > Settings > Dán toàn bộ nội dung email này (hoặc đoạn mã JSON bên dưới) vào khung Khôi phục.`,
+            ``,
+            `=== HABITIC_BACKUP_START ===`,
+            compactJson,
+            `=== HABITIC_BACKUP_END ===`
+        ].join('\n');
+
+        return { subject, body, dateFormatted };
+    }
+
+    function backupToGmail() {
+        const emailInput = document.getElementById('backup-email-input');
+        const toEmail = (emailInput ? emailInput.value : backupEmail).trim();
+        if (toEmail) saveBackupEmail(toEmail, false);
+
+        const { subject, body } = buildBackupEmailPayload();
+
+        // Sao chép dự phòng vào clipboard trước khi chuyển trang
+        copyTextToClipboard(body);
+
+        if (mailClientMode === 'mailto') {
+            const mailtoUrl = `mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            window.location.href = mailtoUrl;
+            showToast('Đang mở ứng dụng Mail...', '#EA4335');
+        } else {
+            const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(toEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            const win = window.open(gmailWebUrl, '_blank');
+            if (!win) {
+                // Fallback nếu trình duyệt chặn popup
+                window.location.href = gmailWebUrl;
+            }
+            showToast('Đang mở Gmail & đã copy mã dự phòng!', '#EA4335');
+        }
+    }
+
+    function copyGmailBackupText() {
+        const { body } = buildBackupEmailPayload();
+        copyTextToClipboard(body);
+        showToast('Đã sao chép báo cáo & mã sao lưu!', '#2B90D9');
+    }
+
+    function copyTextToClipboard(text) {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = text;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+    }
+
+    function extractHabitsFromBackupText(rawText) {
+        let candidate = rawText.trim();
+        // Nếu người dùng dán cả nội dung email, tự động bóc tách phần giữa HABITIC_BACKUP_START và END
+        const startMarker = '=== HABITIC_BACKUP_START ===';
+        const endMarker = '=== HABITIC_BACKUP_END ===';
+        const startIdx = candidate.indexOf(startMarker);
+        const endIdx = candidate.indexOf(endMarker);
+
+        if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
+            candidate = candidate.substring(startIdx + startMarker.length, endIdx).trim();
+        } else {
+            // Tìm mảng JSON [...] đầu tiên trong văn bản
+            const firstBracket = candidate.indexOf('[');
+            const lastBracket = candidate.lastIndexOf(']');
+            if (firstBracket !== -1 && lastBracket !== -1 && lastBracket > firstBracket) {
+                candidate = candidate.substring(firstBracket, lastBracket + 1);
+            }
+        }
+
+        const parsed = JSON.parse(candidate);
+        if (!Array.isArray(parsed)) throw new Error('Dữ liệu không phải danh sách thói quen hợp lệ');
+        // Kiểm tra cấu trúc cơ bản của từng item
+        for (const item of parsed) {
+            if (!item || typeof item.name !== 'string' || !Array.isArray(item.completedDates)) {
+                throw new Error('Cấu trúc dữ liệu thói quen bị thiếu trường bắt buộc');
+            }
+        }
+        return parsed;
+    }
+
+    function restoreFromInlineTextarea() {
+        const textarea = document.getElementById('inline-restore-input');
+        const raw = textarea ? textarea.value.trim() : '';
+        if (!raw) {
+            showToast('Vui lòng dán nội dung email hoặc mã JSON!', '#F39C12');
+            return;
+        }
+        try {
+            const restoredHabits = extractHabitsFromBackupText(raw);
+            habits = restoredHabits;
+            saveData();
+            textarea.value = '';
+            renderHome();
+            showToast(`Khôi phục thành công ${habits.length} thói quen!`, '#2ECC71');
+        } catch (e) {
+            showToast('Không tìm thấy mã sao lưu hợp lệ!', '#E53935');
+        }
+    }
+
+    function downloadJsonFile() {
+        const today = getTodayDate();
+        const dateStr = formatDateKey(today);
+        const jsonStr = JSON.stringify(habits, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `habitic-backup-${dateStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Đã tải xuống tệp sao lưu .json!', '#2B90D9');
+    }
+
+    function handleJsonFileUpload(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const restored = extractHabitsFromBackupText(e.target.result);
+                habits = restored;
+                saveData();
+                renderHome();
+                showToast(`Đã nhập ${habits.length} thói quen từ tệp!`, '#2ECC71');
+            } catch (err) {
+                showToast('Tệp JSON không đúng định dạng Habitic!', '#E53935');
+            }
+            event.target.value = '';
+        };
+        reader.readAsText(file);
+    }
+
+    function askResetSample() {
+        openConfirmDialog(
+            'Khôi phục dữ liệu mẫu?',
+            'Dữ liệu hiện tại sẽ được thay thế bằng 3 thói quen mẫu ban đầu.',
+            '#F39C12',
+            () => {
+                habits = createDefaultSampleData();
+                saveData();
+                renderHome();
+                showToast('Đã khôi phục dữ liệu mẫu!', '#2B90D9');
+            }
+        );
+    }
+
+    function askClearAll() {
+        openConfirmDialog(
+            'Xóa toàn bộ dữ liệu?',
+            'Tất cả thói quen và lịch sử điểm danh sẽ bị xóa vĩnh viễn.',
+            '#E53935',
+            () => {
+                habits = [];
+                saveData();
+                renderHome();
+                showToast('Đã xóa toàn bộ dữ liệu', '#E53935');
+            }
+        );
+    }
+
+    function askDeleteCurrentHabit() {
+        const habit = habits.find(h => h.id === selectedHabitId);
+        if (!habit) return;
+        openConfirmDialog(
+            `Xóa "${habit.name}"?`,
+            'Toàn bộ lịch sử chuỗi ngày của thói quen này sẽ bị xóa.',
+            '#E53935',
+            () => {
+                habits = habits.filter(h => h.id !== habit.id);
+                saveData();
+                closeDetailModal();
+                renderHome();
+                showToast(`Đã xóa "${habit.name}"`, '#8A94A6');
+            }
+        );
+    }
+
+    function openConfirmDialog(title, desc, btnColor, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-desc').textContent = desc;
+        document.getElementById('import-box-wrap').classList.add('hidden');
+        const yesBtn = document.getElementById('confirm-yes-btn');
+        yesBtn.style.backgroundColor = btnColor;
+        yesBtn.textContent = 'Đồng ý';
+        confirmCallback = onConfirm;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        confirmCallback = null;
+    }
+
+    document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+        if (typeof confirmCallback === 'function') {
+            confirmCallback();
+        }
+        closeConfirmModal();
+    });
+
+    // =========================================================================
+    // TOAST NOTIFICATION & SECURITY UTILS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message, dotColor = '#2ECC71') {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = message;
+        document.getElementById('toast-dot').style.backgroundColor = dotColor;
+
+        toast.classList.remove('opacity-0', '-translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            toast.classList.remove('opacity-100', 'translate-y-0');
+            toast.classList.add('opacity-0', '-translate-y-2');
+        }, 2200);
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, m => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+    }
+
+    // =========================================================================
+    // KHỞI CHẠY ỨNG DỤNG
+    // =========================================================================
+    // TẠO ICON ỨNG DỤNG (APPLE-TOUCH-ICON & FAVICON) TỪ SVG MẦM CÂY PASTEL
+    // =========================================================================
+    function generatePastelSproutAppIcons() {
+        try {
+            const size = 512;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            // Nền vuông bo tròn mềm mại màu #EEF2F7 chuẩn iOS App Icon
+            const radius = 112;
+            ctx.fillStyle = '#EEF2F7';
+            ctx.beginPath();
+            ctx.moveTo(radius, 0);
+            ctx.lineTo(size - radius, 0);
+            ctx.quadraticCurveTo(size, 0, size, radius);
+            ctx.lineTo(size, size - radius);
+            ctx.quadraticCurveTo(size, size, size - radius, size);
+            ctx.lineTo(radius, size);
+            ctx.quadraticCurveTo(0, size, 0, size - radius);
+            ctx.lineTo(0, radius);
+            ctx.quadraticCurveTo(0, 0, radius, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Vẽ SVG mầm cây pastel sắc nét vào giữa canvas
+            const svgMarkup = `
+                <svg viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="64" height="64" rx="14" fill="#EEF2F7"/>
+                    <circle cx="32" cy="32" r="24" fill="#FFFFFF" opacity="0.55"/>
+                    <!-- Pastel Soil Mound -->
+                    <path d="M16 49C16 43.4772 23.1634 39 32 39C40.8366 39 48 43.4772 48 49C48 50.6569 46.6569 52 45 52H19C17.3431 52 16 50.6569 16 49Z" fill="#E8C3A8"/>
+                    <path d="M21 52C22.8 48.2 27.1 46 32 46C36.9 46 41.2 48.2 43 52H21Z" fill="#DFB294"/>
+                    <!-- Curved Stem -->
+                    <path d="M32 43V27C32 23.8 33.4 21.4 35.8 19.6" stroke="#68B88E" stroke-width="3.4" stroke-linecap="round"/>
+                    <!-- Left Pastel Mint Leaf -->
+                    <path d="M32 29.5C23.5 29.5 17 24.5 17 17.2C24.5 17.2 30.8 21.6 32 29.5Z" fill="#86D3A8"/>
+                    <path d="M31.2 28.8C27.2 25.5 23.5 23.2 20.5 21.5" stroke="#68B88E" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+                    <!-- Right Pastel Sage Leaf -->
+                    <path d="M32.4 24.5C34.2 16.5 40.5 12.2 48.5 13.5C47.5 21.2 41.2 25.5 32.4 24.5Z" fill="#A8E6CF"/>
+                    <path d="M33.2 23.8C37.5 20.8 41.5 18.8 44.8 17.5" stroke="#68B88E" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+                </svg>
+            `;
+
+            const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(svgBlob);
+            const img = new Image();
+            img.onload = function() {
+                ctx.clearRect(0, 0, size, size);
+                ctx.drawImage(img, 0, 0, size, size);
+                URL.revokeObjectURL(url);
+
+                const pngDataUrl = canvas.toDataURL('image/png');
+                const faviconEl = document.getElementById('app-favicon');
+                const appleIconEl = document.getElementById('app-apple-touch-icon');
+                if (faviconEl) faviconEl.href = pngDataUrl;
+                if (appleIconEl) appleIconEl.href = pngDataUrl;
+            };
+            img.src = url;
+        } catch (err) {
+            console.error('Lỗi tạo biểu tượng mầm cây pastel:', err);
+        }
+    }
+
+    // =========================================================================
+    // KHỞI CHẠY ỨNG DỤNG
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+        generatePastelSproutAppIcons();
+        loadSettingsPrefs();
+        loadData();
+        renderHome();
+        renderSettingsView();
+        lucide.createIcons();
+
+        // Cuộn mặc định các lưới ở Home sang phía bên phải (nơi hiển thị tuần hiện tại)
+        setTimeout(() => {
+            document.querySelectorAll('#habits-container .neu-inset-well').forEach(el => {
+                el.scrollLeft = el.scrollWidth;
+            });
+        }, 50);
+    });
+</script>
+</body>
+</html>
